@@ -94,7 +94,7 @@ Create a `chaincode.env` file, making sure the CHAINCODE_ID matches the chaincod
 
 ```
 CHAINCODE_SERVER_ADDRESS=wasmcc.example.com:9999
-CHAINCODE_ID=wasmftw:48c0bba3df69f1af90785ed95f800051acbb6d4940640fe29a3f89c905baaf90
+CHAINCODE_ID=wasmftw:43666abd4ffab6fe9b395647790c5edaee0878265a9aef345a15e99473e7d174
 CHAINCODE_WASM_FILE=/local/fabric_contract.wasm
 ```
 
@@ -109,7 +109,7 @@ docker run -it --rm -v ${PWD}:/local:ro --entrypoint=/go/bin/fabric-chaincode-wa
 Approve the chaincode, making sure the CHAINCODE_ID matches the chaincode code package identifier from the install command
 
 ```
-docker exec humboldt.cli peer lifecycle chaincode approveformyorg -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com --tls true --cafile /etc/hyperledger/fabric/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem --channelID smallchannel --name wasmftw --version 1 --sequence 1 --waitForEvent --package-id wasmftw:48c0bba3df69f1af90785ed95f800051acbb6d4940640fe29a3f89c905baaf90
+docker exec humboldt.cli peer lifecycle chaincode approveformyorg -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com --tls true --cafile /etc/hyperledger/fabric/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem --channelID smallchannel --name wasmftw --version 1 --sequence 1 --waitForEvent --package-id wasmftw:43666abd4ffab6fe9b395647790c5edaee0878265a9aef345a15e99473e7d174
 ```
 
 Commit the chaincode
