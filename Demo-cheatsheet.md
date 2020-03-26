@@ -103,3 +103,26 @@ Run the chaincode
 ```
 docker run -it --rm -v ${PWD}:/local:ro --entrypoint=/go/bin/fabric-chaincode-wasmrt --name wasmcc.example.com --hostname wasmcc.example.com --env-file chaincode.env --network=small_fabricdev hyperledgendary/wasm-chaincode
 ```
+
+## Approve and commit the Wasm chaincode
+
+Approve the chaincode, making sure the CHAINCODE_ID matches the chaincode code package identifier from the install command
+
+```
+docker exec humboldt.cli peer lifecycle chaincode approveformyorg -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com --tls true --cafile /etc/hyperledger/fabric/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem --channelID smallchannel --name wasmftw --version 1 --sequence 1 --waitForEvent --package-id wasmftw:48c0bba3df69f1af90785ed95f800051acbb6d4940640fe29a3f89c905baaf90
+```
+
+Commit the chaincode
+
+```
+docker exec humboldt.cli peer lifecycle chaincode commit -o orderer.example.com:7050 --tls true --cafile /etc/hyperledger/fabric/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem --channelID smallchannel --name wasmftw --version 1 --sequence 1
+```
+
+## Run a transaction!
+
+Good luck!
+
+```
+docker exec humboldt.cli peer chaincode invoke -o orderer.example.com:7050 --tls true --cafile /etc/hyperledger/fabric/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem -C smallchannel -n wasmftw -c '{"function":"create_asset","Args":["bond007"]}'
+```
+
