@@ -20,6 +20,12 @@ Build the [fabric-dev-networks](https://github.com/hyperledgendary/fabric-dev-ne
 docker build -t hyperledgendary/fabric-tools .
 ```
 
+Build the [fabric-chaincode-wasmrt](https://github.com/hyperledgendary/fabric-chaincode-wasmrt) Wasm chaincode image
+
+```
+docker build -t hyperledgendary/wasm-chaincode .
+```
+
 ## Create Fabric network
 
 Generate the small network config files
@@ -80,4 +86,20 @@ Install the new chaincode package
 
 ```
 docker exec humboldt.cli peer lifecycle chaincode install /var/hyperledgendary/fdn/wasmftw.tgz
+```
+
+## Run Wasm chaincode
+
+Create a `chaincode.env` file, making sure the CHAINCODE_ID matches the chaincode code package identifier from the install command
+
+```
+CHAINCODE_SERVER_ADDRESS=wasmcc.example.com:9999
+CHAINCODE_ID=wasmftw:48c0bba3df69f1af90785ed95f800051acbb6d4940640fe29a3f89c905baaf90
+CHAINCODE_WASM_FILE=/local/fabric_contract.wasm
+```
+
+Run the chaincode
+
+```
+docker run -it --rm -v ${PWD}:/local:ro --entrypoint=/go/bin/fabric-chaincode-wasmrt --name wasmcc.example.com --hostname wasmcc.example.com --env-file chaincode.env --network=small_fabricdev hyperledgendary/wasm-chaincode
 ```
