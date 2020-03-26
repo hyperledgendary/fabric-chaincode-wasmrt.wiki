@@ -1,5 +1,7 @@
 These commands _should_ show the Wasm chaincode working with the small network from [fabric-dev-networks](https://github.com/hyperledgendary/fabric-dev-networks)...
 
+## Build docker images
+
 Download the Hyperledger Fabric docker images
 
 ```
@@ -18,6 +20,8 @@ Build the [fabric-dev-networks](https://github.com/hyperledgendary/fabric-dev-ne
 docker build -t hyperledgendary/fabric-tools .
 ```
 
+## Create Fabric network
+
 Generate the small network config files
 
 ```
@@ -35,4 +39,45 @@ Update the small network `docker-compose.yaml` file to use `hyperledgendary/fabr
 ```
 sed -i.bak 's|hyperledger/fabric-peer|hyperledgendary/fabric-builder-peer|g' docker-compose.yaml
 ```
+
+Bring up the docker compose network
+
+```
+docker-compose -f docker-compose.yaml up -d orderer.example.com peer0.humboldt.example.com couchdb cli
+```
+
+Create the Fabric network
+
+```
+docker exec humboldt.cli mknet.sh
+```
+
+## Package and install Wasm chaincode
+
+Create a `connection.json` file with details of how Fabric will connect to the external service chaincode
+
+```
+{
+  "address": "wasmcc.example.com:9999",
+  "dial_timeout": "10s",
+  "tls_required": false
+}
+```
+
+Package the `connection.json` file using the [pkgcc.sh](https://github.com/hyperledgendary/fabric-builders/blob/master/tools/pkgcc.sh) script
+
+```
+pkgcc.sh -l wasmftw -t external connection.json
+```
+
+Copy the chaincode package to a docker volume for installing
+
+```
+docker run --rm -v ${PWD}:/local:ro -v small_cli:/var/hyperledgendary/fdn -w /var/hyperledgendary/fdn --entrypoint=/bin/bash hyperledgendary/fabric-tools -c "cp /local/wasmftw.tgz ."
+```
+
+Install the new chaincode package
+
+```
+docker exec humboldt.cli peer lifecycle chaincode install /var/hyperledgendary/fdn/wasmftw.tgz
 ```
